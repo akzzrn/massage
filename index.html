@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stillpoint Massage Studio | Therapeutic Reset</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,600&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        moss: '#2E4036',
+                        clay: '#CC5833',
+                        cream: '#F2F0E9',
+                        charcoal: '#1A1A1A',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                        mono: ['IBM Plex Mono', 'monospace'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/css">
+        /* Global Texture & Smoothness */
+        html { scroll-behavior: smooth; }
+        body { background-color: #F2F0E9; overflow-x: hidden; }
+        
+        .noise-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .protocol-card { height: 100vh; display: flex; align-items: center; justify-content: center; position: sticky; top: 0; }
+
+        @keyframes wave-path {
+            0% { stroke-dashoffset: 200; }
+            100% { stroke-dashoffset: 0; }
+        }
+        
+        .btn-magnetic { transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .btn-magnetic:hover { transform: scale(1.03); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useRef, useState } = React;
+
+        const App = () => {
+            const mainRef = useRef(null);
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                gsap.registerPlugin(ScrollTrigger);
+                let ctx = gsap.context(() => {
+                    // Hero Entrance
+                    const tl = gsap.timeline();
+                    tl.from(".hero-line-1", { y: 100, opacity: 0, duration: 1, ease: "power4.out" })
+                      .from(".hero-line-2", { y: 50, opacity: 0, duration: 1, ease: "power4.out" }, "-=0.7")
+                      .from(".hero-btn", { scale: 0.9, opacity: 0, duration: 0.5 }, "-=0.5");
+
+                    // Feature Stagger
+                    gsap.from(".feature-card", {
+                        scrollTrigger: { trigger: ".feature-grid", start: "top 80%" },
+                        y: 60, opacity: 0, stagger: 0.2, duration: 1, ease: "power3.out"
+                    });
+
+                    // Stacking Archive Logic
+                    const cards = gsap.utils.toArray(".protocol-card");
+                    cards.forEach((card, i) => {
+                        if (i !== cards.length - 1) {
+                            ScrollTrigger.create({
+                                trigger: card,
+                                start: "top top",
+                                pin: true,
+                                pinSpacing: false,
+                                scrub: true,
+                                onUpdate: (self) => {
+                                    gsap.set(card, { 
+                                        scale: 1 - (self.progress * 0.1),
+                                        filter: `blur(${self.progress * 15}px)`,
+                                        opacity: 1 - (self.progress * 0.6)
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }, mainRef);
+
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => {
+                    ctx.revert();
+                    window.removeEventListener('scroll', handleScroll);
+                };
+            }, []);
+
+            return (
+                <div ref={mainRef}>
+                    <div className="noise-overlay"></div>
+
+                    {/* Navbar */}
+                    <nav className={`fixed top-8 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-4xl px-8 py-4 rounded-full border transition-all duration-500 flex justify-between items-center ${scrolled ? 'bg-cream/70 backdrop-blur-xl border-moss/10 shadow-xl' : 'bg-transparent border-transparent text-white'}`}>
+                        <div className="flex items-center gap-2 font-display font-bold tracking-tighter text-xl text-moss">
+                            STILLPOINT
+                        </div>
+                        <div className="hidden md:flex gap-8 font-mono text-[10px] uppercase tracking-[0.2em] text-moss/70">
+                            <a href="#features" className="hover:text-clay transition-colors">Treatments</a>
+                            <a href="#protocol" className="hover:text-clay transition-colors">The Protocol</a>
+                        </div>
+                        <button className="bg-clay text-white px-6 py-2 rounded-full font-bold text-sm btn-magnetic shadow-lg">
+                            Book Now
+                        </button>
+                    </nav>
+
+                    {/* Hero */}
+                    <section className="relative h-screen flex items-end pb-32 px-6 md:px-20 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=2070" className="absolute inset-0 w-full h-full object-cover" alt="Stillness" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-moss via-moss/40 to-transparent"></div>
+                        
+                        <div className="relative z-10 max-w-4xl">
+                            <h1 className="hero-line-1 text-white font-display font-bold text-5xl md:text-8xl leading-none">
+                                Stillness is the
+                            </h1>
+                            <h2 className="hero-line-2 font-serif italic text-6xl md:text-[10rem] text-clay leading-none -mt-4 mb-8">
+                                Medicine.
+                            </h2>
+                            <p className="hero-line-2 text-cream/80 text-lg md:text-xl max-w-xl mb-10 leading-relaxed">
+                                Clinical therapeutic massage designed to release chronic tension and restore biological balance in a curated, clinical boutique.
+                            </p>
+                            <button className="hero-btn bg-clay text-white px-10 py-5 rounded-full font-bold text-lg btn-magnetic flex items-center gap-3">
+                                Book Your Massage <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+                    </section>
+
+                    {/* Features Grid */}
+                    <section id="features" className="py-32 px-6 md:px-20 max-w-7xl mx-auto">
+                        <div className="feature-grid grid grid-cols-1 md:grid-cols-3 gap-8">
+                            {/* Card 1 */}
+                            <div className="feature-card bg-white p-12 rounded-[3rem] border border-moss/5 shadow-sm h-[500px] flex flex-col justify-between overflow-hidden">
+                                <div>
+                                    <span className="font-mono text-[10px] text-clay uppercase tracking-widest mb-4 block">Assessment</span>
+                                    <h3 className="text-3xl font-bold text-moss mb-4">Personalized Treatments</h3>
+                                    <p className="text-moss/60 leading-relaxed">Tailored specifically to your kinetic history and tension patterns.</p>
+                                </div>
+                                <div className="relative h-32 flex items-center justify-center">
+                                    <div className="absolute w-24 h-24 bg-moss rounded-2xl rotate-12 opacity-10 animate-pulse"></div>
+                                    <div className="absolute w-24 h-24 bg-clay rounded-2xl -rotate-12 opacity-10 animate-pulse delay-75"></div>
+                                    <i data-lucide="fingerprint" className="text-moss w-12 h-12"></i>
+                                </div>
+                            </div>
+
+                            {/* Card 2 */}
+                            <div className="feature-card bg-white p-12 rounded-[3rem] border border-moss/5 shadow-sm h-[500px] flex flex-col justify-between">
+                                <div>
+                                    <span className="font-mono text-[10px] text-clay uppercase tracking-widest mb-4 block">Clinical</span>
+                                    <h3 className="text-3xl font-bold text-moss mb-4">Certified Specialists</h3>
+                                    <p className="text-moss/60 leading-relaxed">Deep tissue and restorative care from anatomical experts.</p>
+                                </div>
+                                <div className="bg-cream p-6 rounded-2xl font-mono text-[10px] text-moss/60">
+                                    <div className="flex gap-2 items-center mb-2">
+                                        <div className="w-2 h-2 bg-clay rounded-full animate-pulse"></div>
+                                        <span>SYSTEM_READY</span>
+                                    </div>
+                                    <p className="">SCANNING_TENSION_POINTS...</p>
+                                    <p className="text-moss">NEUROMUSCULAR_LOAD_BALANCED</p>
+                                </div>
+                            </div>
+
+                            {/* Card 3 */}
+                            <div className="feature-card bg-white p-12 rounded-[3rem] border border-moss/5 shadow-sm h-[500px] flex flex-col justify-between">
+                                <div>
+                                    <span className="font-mono text-[10px] text-clay uppercase tracking-widest mb-4 block">Sanctuary</span>
+                                    <h3 className="text-3xl font-bold text-moss mb-4">Tranquil Space</h3>
+                                    <p className="text-moss/60 leading-relaxed">A hygienic, clinical environment designed for mental reset.</p>
+                                </div>
+                                <div className="flex justify-between items-end">
+                                    {[1,2,3,4,5].map(i => (
+                                        <div key={i} className="w-4 bg-moss/10 rounded-full" style={{height: `${20 * i}px`}}></div>
+                                    ))}
+                                    <i data-lucide="shield-check" className="text-clay w-10 h-10"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Stacking Archive */}
+                    <section id="protocol" className="bg-moss">
+                        <div className="protocol-card bg-cream rounded-t-[4rem]">
+                            <div className="max-w-4xl text-center px-6">
+                                <span className="font-mono text-clay mb-4 block">PROTOCOL 01</span>
+                                <h2 className="text-6xl font-bold text-moss mb-8 font-display tracking-tighter">Decompression.</h2>
+                                <p className="text-xl text-moss/60">Initial kinetic assessment to identify muscular bottlenecks.</p>
+                            </div>
+                        </div>
+                        <div className="protocol-card bg-white rounded-t-[4rem]">
+                            <div className="max-w-4xl text-center px-6">
+                                <span className="font-mono text-clay mb-4 block">PROTOCOL 02</span>
+                                <h2 className="text-6xl font-bold text-moss mb-8 font-display tracking-tighter">Realignment.</h2>
+                                <p className="text-xl text-moss/60">Targeted manual therapy to release deep-seated tissue trauma.</p>
+                            </div>
+                        </div>
+                        <div className="protocol-card bg-[#E8E4DD] rounded-t-[4rem]">
+                            <div className="max-w-4xl text-center px-6">
+                                <span className="font-mono text-clay mb-4 block">PROTOCOL 03</span>
+                                <h2 className="text-6xl font-bold text-moss mb-8 font-display tracking-tighter">Sustainment.</h2>
+                                <p className="text-xl text-moss/60">Neurological grounding to lock in the restorative state.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Footer */}
+                    <footer className="bg-charcoal text-cream py-32 px-6 md:px-20 rounded-t-[4rem]">
+                        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-20">
+                            <div>
+                                <h2 className="text-4xl font-display font-bold mb-6 tracking-tighter">STILLPOINT.</h2>
+                                <p className="text-cream/40 max-w-xs font-mono text-xs uppercase tracking-widest leading-loose">
+                                    Clinical Boutique Manual Therapy. <br/>
+                                    Designed for high-performance recovery.
+                                </p>
+                            </div>
+                            <div className="flex flex-col gap-12">
+                                <button className="text-clay font-bold text-3xl md:text-6xl hover:italic transition-all">Book Your Massage</button>
+                                <div className="flex gap-8 font-mono text-[10px] opacity-40">
+                                    <span>© 2026 Stillpoint</span>
+                                    <span>Status: Operational</span>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        // Init Lucide Icons after React renders
+        setTimeout(() => lucide.createIcons(), 500);
+    </script>
+</body>
+</html>
